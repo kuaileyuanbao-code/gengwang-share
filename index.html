@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fffbf2">
   <title>合成大梗王</title>
-  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="game.css?v=e05f6086137e">
   <script defer src="assets.js"></script>
   <script defer src="physics.js"></script>
-  <script defer src="shared-scores.js"></script>
-  <script defer src="game.js"></script>
+  <script defer src="shared-scores.js?v=c6a27e7b0a53"></script>
+  <script defer src="game.js?v=dcbd32b6e64b"></script>
 </head>
 <body>
   <div class="shell">
@@ -36,6 +36,7 @@
         <section class="community-scores" id="community-scores" data-share-api="https://kuaileyuanbao-1-d3fyvgay17a93790-1440479997.ap-shanghai.app.tcloudbase.com/gengwang/api" aria-label="全服战绩">
           <div><span>超级大梗王</span><strong id="world-winners">—</strong></div>
           <div><span>全服最高分</span><strong id="world-best">—</strong></div>
+          <button type="button" id="world-rank" aria-haspopup="dialog" hidden>排行榜</button>
           <p id="world-status" role="status">正在连接全服战绩</p>
         </section>
         <div class="controls">
@@ -60,6 +61,9 @@
                 <span>游戏昵称</span>
                 <input id="nickname" type="text" required maxlength="16" placeholder="输入昵称后开始" autocomplete="off" enterkeyhint="go">
               </label>
+              <label id="rank-name-option" class="rank-name-option" hidden>
+                <input type="checkbox" id="rank-name"> 在排行榜显示昵称
+              </label>
               <button type="submit" class="primary" id="start">开始投梗 <span aria-hidden="true">→</span></button>
             </form>
             <div class="event-card" id="event-card" hidden aria-live="polite"></div>
@@ -77,6 +81,15 @@
       </aside>
     </main>
   </div>
+
+  <dialog id="rankings" class="modal result rankings" aria-labelledby="rankings-title">
+    <div class="unlock-content">
+      <h2 id="rankings-title">全服排行榜</h2>
+      <p id="rankings-status" role="status"></p>
+      <ol id="rankings-list" class="rankings-list" aria-label="最高分前十"></ol>
+      <div class="dialog-actions"><button type="button" data-close="rankings">关闭</button></div>
+    </div>
+  </dialog>
 
   <dialog id="unlock" class="modal unlock" aria-labelledby="unlock-title">
     <div class="unlock-content">

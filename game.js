@@ -25,6 +25,7 @@ const boardColors = Object.fromEntries(
 const unlock = $("unlock");
 const result = $("result");
 const restartCheck = $("restart-check");
+const rankings = $("rankings");
 const firstAudio = $("first-audio");
 const shortAudio = $("short-audio");
 const landingAudio = $("landing-audio");
@@ -60,7 +61,7 @@ function renderWorldScores({ best, winners, pending }) {
 }
 
 function loadProfile() {
-  const empty = { badges: [], best: 0, muted: false, nickname: "" };
+  const empty = { badges: [], best: 0, muted: false, nickname: "", publicName: false };
   try {
     const saved = JSON.parse(localStorage.getItem(profileKey));
     if (!saved || typeof saved !== "object") return empty;
@@ -71,6 +72,7 @@ function loadProfile() {
       best: Number.isSafeInteger(saved.best) && saved.best >= 0 ? saved.best : 0,
       muted: saved.muted === true,
       nickname: cleanNickname(saved.nickname),
+      publicName: saved.publicName === true,
     };
   } catch {
     return empty;
@@ -376,7 +378,7 @@ function paintStatus(label) {
 }
 
 function paused() {
-  return unlock.open || result.open || restartCheck.open;
+  return unlock.open || result.open || restartCheck.open || rankings.open;
 }
 
 function checkLandings() {
@@ -601,6 +603,34 @@ board.addEventListener("keydown", event => {
 });
 
 $("nickname").value = profile.nickname;
+if (shareApi) {
+  $("rank-name-option").hidden = false;
+  $("rank-name").checked = profile.publicName;
+  $("world-rank").hidden = false;
+  $("world-rank").addEventListener("click", async () => {
+    const status = $("rankings-status");
+    const list = $("rankings-list");
+    list.replaceChildren();
+    status.textContent = "正在加载排行…";
+    rankings.showModal();
+    try {
+      const entries = await scoreService.loadRankings();
+      const rows = entries.map(({ nickname, best }, index) => {
+        const row = document.createElement("li");
+        for (const value of [index + 1, nickname || "匿名玩家", best.toLocaleString("zh-CN")]) {
+          const cell = document.createElement("span");
+          cell.textContent = value;
+          row.append(cell);
+        }
+        return row;
+      });
+      list.replaceChildren(...rows);
+      status.textContent = rows.length ? "按个人最高分排列" : "还没有分数，来玩一局吧。";
+    } catch {
+      status.textContent = "暂时无法读取排行，请稍后再试。";
+    }
+  });
+}
 $("nickname").addEventListener("input", event => event.target.setCustomValidity(""));
 $("welcome").addEventListener("submit", event => {
   event.preventDefault();
@@ -612,9 +642,10 @@ $("welcome").addEventListener("submit", event => {
     return;
   }
   profile.nickname = nickname;
+  profile.publicName = shareApi ? $("rank-name").checked : false;
   saveProfile();
   freshGame();
-  scoreService?.setNickname?.(nickname);
+  scoreService?.setNickname?.(nickname, profile.publicName);
   scoreService?.refresh();
 });
 $("play-again").addEventListener("click", freshGame);

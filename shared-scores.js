@@ -9,6 +9,7 @@ function createSharedScores(apiRoot, render) {
   ).join("");
   let pending = saved?.secret === secret && saved.pending?.nickname ? saved.pending : null;
   let nickname = "";
+  let publicName = false;
   let best = 0;
   let won = false;
   let timer;
@@ -28,7 +29,11 @@ function createSharedScores(apiRoot, render) {
       signal: AbortSignal.timeout(7000),
     });
     if (!response.ok) throw new Error("成绩服务暂不可用");
-    const result = await response.json();
+    return response.json();
+  }
+
+  async function requestStats(path, body) {
+    const result = await request(path, body);
     if (!Number.isSafeInteger(result.best) || !Number.isSafeInteger(result.winners)) {
       throw new Error("成绩服务返回异常");
     }
@@ -52,7 +57,7 @@ function createSharedScores(apiRoot, render) {
     const sent = pending;
     let delay = 3000;
     try {
-      const data = await request("/score", { secret, ...sent });
+      const data = await requestStats("/score", { secret, ...sent });
       latestWrite += 1;
       if (pending === sent) pending = null;
       save();
@@ -66,7 +71,7 @@ function createSharedScores(apiRoot, render) {
   }
 
   function queue() {
-    pending = { nickname, best, won };
+    pending = { nickname, best, won, publicName };
     save();
   }
 
@@ -76,7 +81,7 @@ function createSharedScores(apiRoot, render) {
     reading = true;
     const version = latestWrite;
     try {
-      const data = await request("/stats");
+      const data = await requestStats("/stats");
       if (version === latestWrite) update(data);
     } catch {
       if (version === latestWrite) update({ best: world.best, winners: world.winners });
@@ -88,8 +93,9 @@ function createSharedScores(apiRoot, render) {
   save();
   render(world);
   return {
-    setNickname(value) {
+    setNickname(value, showOnRankings) {
       nickname = value;
+      publicName = showOnRankings;
       best = Math.max(best, pending?.best || 0);
       won ||= pending?.won === true;
       queue();
@@ -104,5 +110,9 @@ function createSharedScores(apiRoot, render) {
     },
     sync,
     refresh,
+    async loadRankings() {
+      const { entries } = await request("/rankings");
+      return entries;
+    },
   };
 }

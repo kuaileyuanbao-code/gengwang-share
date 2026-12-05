@@ -62,6 +62,7 @@ button:disabled { cursor: default; }
 .community-scores span, .community-scores p { color: var(--muted); font-size: 11px; }
 .community-scores strong { overflow-wrap: anywhere; font-size: 16px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .community-scores p { grid-column: 1 / -1; }
+.community-scores #world-rank { grid-column: 1 / -1; font-size: 12px; padding: 5px 8px; }
 .next-panel {
   display: grid;
   place-items: center;
@@ -102,6 +103,8 @@ button:disabled { cursor: default; }
 .nickname-field { display: grid; gap: 5px; width: min(100%, 218px); margin-bottom: 13px; text-align: left; color: var(--muted); font-size: 13px; font-weight: 700; }
 .nickname-field input { width: 100%; padding: 8px 11px; color: var(--ink); background: var(--surface); border: var(--border); border-radius: 11px; font: inherit; font-size: 16px; }
 .nickname-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rank-name-option { display: flex; gap: 6px; align-items: center; margin: -4px 0 11px; color: var(--muted); font-size: 12px; cursor: pointer; }
+.rank-name-option input { accent-color: var(--accent); }
 .primary { color: var(--accent-text); background: var(--accent); border-color: var(--accent); box-shadow: 0 3px 7px var(--shadow); font-weight: 800; padding: 9px 16px; }
 .primary:hover:not(:disabled) { background: var(--accent-hover); }
 .primary:active { transform: translateY(1px); }
@@ -138,6 +141,11 @@ button:disabled { cursor: default; }
 .unlock[open] .timer span { animation: drain 10s linear forwards; }
 .result p { font-size: 13px; color: var(--muted); margin-top: 6px; }
 .result { width: min(94vw, 390px); }
+.rankings-list { margin: 12px 0 0; padding: 0; list-style: none; text-align: left; }
+.rankings-list:empty { margin: 0; }
+.rankings-list li { display: grid; grid-template-columns: 2.4ch minmax(0, 1fr) auto; gap: 10px; padding: 8px 5px; border-bottom: var(--border); font-variant-numeric: tabular-nums; }
+.rankings-list li span:first-child { color: var(--muted); }
+.rankings-list li span:nth-child(2) { overflow-wrap: anywhere; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
 
 @keyframes drain { from { width: 100%; } to { width: 0%; } }
@@ -154,6 +162,9 @@ button:disabled { cursor: default; }
   .community-scores { grid-column: 1 / -1; grid-template-columns: 1fr 1fr minmax(0, 1.25fr); align-items: center; padding: 6px 5px; }
   .community-scores p { grid-column: auto; }
   .community-scores:has(p[hidden]) { grid-template-columns: 1fr 1fr; }
+  .community-scores:has(#world-rank:not([hidden])) { grid-template-columns: 1fr 1fr 1fr; }
+  .community-scores #world-rank { grid-column: 3; }
+  .community-scores:has(#world-rank:not([hidden])) p { grid-column: 1 / -1; }
   .scoreboard > div { padding: 7px 8px; }
   .next-panel { grid-template-columns: 44px 1fr; grid-template-rows: 1fr 1fr; place-items: initial; align-items: center; gap: 1px 3px; min-height: 0; padding: 4px; }
   .next-panel img { grid-column: 1; grid-row: 1 / 3; width: 43px; height: 43px; }
