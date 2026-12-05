@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffbf2">
+  <title>合成大梗王</title>
+  <link rel="stylesheet" href="game.css">
+  <script defer src="assets.js"></script>
+  <script defer src="physics.js"></script>
+  <script defer src="shared-scores.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div class="brand">
+        <h1>合成<span>大梗王</span></h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="mute" aria-pressed="false">声音 开</button>
+      </div>
+    </header>
+
+    <main class="machine">
+      <aside class="status-panel" aria-label="本局状态">
+        <div class="scoreboard">
+          <div><span>本局分数</span><strong id="score">0</strong></div>
+          <div><span>个人最高</span><strong id="best">0</strong></div>
+        </div>
+        <div class="next-panel">
+          <span class="next-title">下一个</span>
+          <img id="next-image" alt="" width="72" height="72">
+          <span id="next-name">妙脆角</span>
+        </div>
+        <section class="community-scores" id="community-scores" data-share-api="https://kuaileyuanbao-1-d3fyvgay17a93790-1440479997.ap-shanghai.app.tcloudbase.com/gengwang/api" aria-label="全服战绩">
+          <div><span>超级大梗王</span><strong id="world-winners">—</strong></div>
+          <div><span>全服最高分</span><strong id="world-best">—</strong></div>
+          <p id="world-status" role="status">正在连接全服战绩</p>
+        </section>
+        <div class="controls">
+          <p>拖动瞄准，松手投放</p>
+          <p>键盘可用 ← → 和空格</p>
+        </div>
+      </aside>
+
+      <section class="machine-center" aria-label="合成台">
+        <div class="board-frame" id="board-frame">
+          <div class="board-header">
+            <span>合成台</span>
+            <span class="board-state" id="board-state"><i></i><span>待机</span></span>
+          </div>
+          <div class="playfield" id="playfield">
+            <canvas id="board" width="420" height="540" tabindex="0" aria-label="合成台。拖动后松手投放，或使用方向键和空格"></canvas>
+            <form class="cover" id="welcome">
+              <div class="start-art" aria-hidden="true">
+                <img class="start-cat" src="images/01.png" alt="">
+              </div>
+              <label class="nickname-field" for="nickname">
+                <span>游戏昵称</span>
+                <input id="nickname" type="text" required maxlength="16" placeholder="输入昵称后开始" autocomplete="off" enterkeyhint="go">
+              </label>
+              <button type="submit" class="primary" id="start">开始投梗 <span aria-hidden="true">→</span></button>
+            </form>
+            <div class="event-card" id="event-card" hidden aria-live="polite"></div>
+          </div>
+          <div class="board-footer">
+            <button type="button" id="restart" disabled>重开</button>
+            <span>已合成 <strong id="merge-count">0</strong> 次</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="skill-panel" aria-labelledby="skills-title">
+        <h2 id="skills-title">救场技能</h2>
+        <div class="skills" id="skills"></div>
+      </aside>
+    </main>
+  </div>
+
+  <dialog id="unlock" class="modal unlock" aria-labelledby="unlock-title">
+    <div class="unlock-content">
+      <p class="unlock-label">新梗入册 · <span id="unlock-level"></span></p>
+      <div id="unlock-art" class="unlock-art">
+        <img id="unlock-img" alt="">
+      </div>
+      <h2 id="unlock-title"></h2>
+      <p id="unlock-caption"></p>
+      <div class="timer" aria-hidden="true"><span id="unlock-timer"></span></div>
+      <div class="dialog-actions">
+        <button type="button" id="unlock-play" hidden>播放声音</button>
+        <button type="button" class="primary" id="skip-unlock">跳过动画</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="result" class="modal result" aria-labelledby="result-title">
+    <div class="unlock-content">
+      <p class="unlock-label" id="result-label">本局结束</p>
+      <h2 id="result-title">梗堆满了</h2>
+      <p id="result-detail"></p>
+      <div class="dialog-actions">
+        <button type="button" class="primary" id="play-again">再来一局</button>
+        <button type="button" data-close="result">查看本局</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="restart-check" class="modal result" aria-labelledby="restart-title">
+    <div class="unlock-content">
+      <h2 id="restart-title">重新开始本局？</h2>
+      <p>最高分会保存。</p>
+      <div class="dialog-actions">
+        <button type="button" class="primary" id="restart-confirm">开始新的一局</button>
+        <button type="button" data-close="restart-check">接着玩</button>
+      </div>
+    </div>
+  </dialog>
+
+  <audio id="first-audio" preload="none"></audio>
+  <audio id="short-audio" preload="none"></audio>
+  <audio id="landing-audio" preload="auto"></audio>
+</body>
+</html>
